@@ -1,0 +1,1 @@
+ Home expenses app is a progressive web application designed for managing household finances. It helps you easily track your income and expenses, featuring offline functionality for uninterrupted use.
