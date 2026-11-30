@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>مدير مصاريف البيت</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 85px;
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .app-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-picker {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .month-picker::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+
+    /* Main Container */
+    .container {
+      padding: 14px;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .summary-card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: -10px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .total-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .total-amount {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .currency {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Progress Bar */
+    .progress-wrapper {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease, background-color 0.3s ease;
+    }
+
+    .bg-safe { background-color: var(--success); }
+    .bg-warn { background-color: var(--warning); }
+    .bg-danger { background-color: var(--danger); }
+    .text-safe { color: var(--success); }
+    .text-warn { color: #d97706; }
+    .text-danger { color: var(--danger); }
+
+    /* Category Accordion List */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .cat-header {
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .cat-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .cat-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .cat-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cat-amount-box {
+      text-align: left;
+    }
+
+    .cat-total {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .cat-percent {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .cat-mini-progress {
+      padding: 0 14px 12px;
+    }
+
+    .cat-details {
+      display: none;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .cat-details.open {
+      display: block;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      gap: 8px;
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+
+    .tx-sub {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tx-info {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tx-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-tx {
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-edit-tx {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
+
+    .btn-del-tx {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      width: auto;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* Payment Pills */
+    .pill-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pill-option {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: white;
+    }
+
+    .pill-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Settings & Category Management */
+    .manage-cat-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+
+    .manage-cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .sub-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .sub-tag {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sub-tag span.remove-sub {
+      color: var(--danger);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .inline-add {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .inline-add input {
+      padding: 7px 10px;
+      font-size: 0.85rem;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 10px;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 1.3rem;
+    }
+
+    /* Modal for Editing Transaction */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+      padding: 12px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: white;
+      width: 100%;
+      max-width: 580px;
+      border-radius: 20px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-close-modal {
+      background: #f1f5f9;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-title">🏠 مدير مصاريف البيت</div>
+      <input type="month" id="monthFilter" class="month-picker" />
+    </div>
+  </header>
+
+  <div id="toast" class="toast">تم الحفظ بنجاح</div>
+
+  <main class="container">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content active">
+      <div class="summary-card">
+        <div class="summary-row">
+          <div>
+            <div class="total-label">إجمالي مصروفات الشهر</div>
+            <div class="total-amount"><span id="monthTotalDisplay">0</span> <span class="currency">ج.م</span></div>
+          </div>
+          <div style="text-align: left;">
+            <div class="total-label">عدد العمليات</div>
+            <div style="font-weight: 700; font-size: 1.1rem;" id="monthCountDisplay">0</div>
+          </div>
+        </div>
+
+        <!-- Optional Global Budget Progress -->
+        <div id="globalBudgetBox" class="progress-wrapper" style="display: none;">
+          <div class="progress-info">
+            <span id="globalBudgetStatusText">المتبقي: 0 ج.م</span>
+            <span id="globalBudgetPercentText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="globalBudgetBar" class="progress-fill bg-safe" style="width: 0%;"></div>
+          </div>
+          <div id="dailyAllowanceText" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;"></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span>توزيع المصروفات حسب الأقسام</span>
+        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">اضغط على القسم للتعديل أو الحذف</span>
+      </div>
+
+      <div id="categoriesDashboardList"></div>
+    </section>
+
+    <!-- TAB 2: ADD EXPENSE -->
+    <section id="tab-add" class="tab-content">
+      <div class="card">
+        <h3 style="margin-bottom: 14px; font-size: 1.05rem;">➕ تسجيل مصروف جديد</h3>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>المبلغ (ج.م)</label>
+            <input type="number" id="txAmount" inputmode="decimal" placeholder="0.00" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label>التاريخ</label>
+            <input type="date" id="txDate" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>القسم الرئيسي</label>
+          <select id="txCategory"></select>
+        </div>
+
+        <div class="form-group">
+          <label>البند</label>
+          <select id="txSubItem"></select>
+        </div>
+
+        <div class="form-group">
+          <label>طريقة الدفع</label>
+          <div class="pill-group" id="paymentMethodGroup">
+            <div class="pill-option selected" data-val="كاش 💵">كاش 💵</div>
+            <div class="pill-option" data-val="إنستاباي 📱">إنستاباي 📱</div>
+            <div class="pill-option" data-val="فيزا / بنكي 💳">فيزا / بنكي 💳</div>
+            <div class="pill-option" data-val="محفظة إلكترونية 📲">محفظة إلكترونية 📲</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>ملاحظات (اختياري)</label>
+          <input type="text" id="txNotes" placeholder="تفاصيل إضافية إن وجدت..." />
+        </div>
+
+        <button class="btn btn-primary" id="saveTxBtn">حفظ المصروف</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: REPORTS & BACKUP -->
+    <section id="tab-reports" class="tab-content">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 1.05rem;">📊 التقرير السنوي</h3>
+          <select id="yearFilter" style="width: auto; padding: 6px 12px; font-weight: 700;"></select>
+        </div>
+        <div class="total-label">إجمالي مصروفات السنة المختارة</div>
+        <div class="total-amount" style="margin-bottom: 14px;"><span id="yearTotalDisplay">0</span> <span class="currency">ج.م</span></div>
+        <div id="yearlyBreakdownList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 1rem; margin-bottom: 8px;">💾 النسخ الاحتياطي وتصدير البيانات</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">
+          بياناتك محفوظة على هاتفك. يُنصح بأخذ نسخة احتياطية دورياً أو تصديرها كملف Excel.
+        </p>
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <button class="btn btn-outline btn-sm" style="width: 100%;" id="exportCsvBtn">تصدير Excel (CSV)</button>
+          <button class="btn btn-outline btn-sm" style="width: 100%;" id="exportJsonBtn">نسخة احتياطية (JSON)</button>
+        </div>
+        <label class="btn btn-primary btn-sm" style="width: 100%; cursor: pointer;">
+          استعادة نسخة احتياطية (JSON)
+          <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
+        </label>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS & BUDGETS -->
+    <section id="tab-settings" class="tab-content">
+      <!-- Global Budget Setting -->
+      <div class="card">
+        <h3 style="font-size: 1rem; margin-bottom: 6px;">🎯 الميزانية الشهرية العامة (اختياري)</h3>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+          حدد سقفاً إجمالياً لمصاريف البيت في الشهر، أو اتركه فارغاً لإلغاء التنبيه.
+        </p>
+        <div class="inline-add">
+          <input type="number" id="globalBudgetInput" placeholder="مثال: 25000 (اتركه فارغاً للإلغاء)" />
+          <button class="btn btn-primary btn-sm" id="saveGlobalBudgetBtn">حفظ</button>
+        </div>
+      </div>
+
+      <!-- Add New Category -->
+      <div class="card">
+        <h3 style="font-size: 1rem; margin-bottom: 10px;">📂 إضافة قسم جديد</h3>
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <input type="text" id="newCatName" placeholder="اسم القسم الجديد..." />
+          <input type="text" id="newCatIcon" placeholder="أيقونة (مثال: 🛠️)" maxlength="4" />
+        </div>
+        <button class="btn btn-outline btn-sm" style="width: 100%;" id="addCategoryBtn">+ إضافة القسم</button>
+      </div>
+
+      <!-- Manage Existing Categories & Category Budgets -->
+      <div class="section-header">
+        <span>إدارة الأقسام والبنود وميزانية كل قسم</span>
+      </div>
+      <div id="manageCategoriesList"></div>
+    </section>
+
+  </main>
+
+  <!-- EDIT TRANSACTION MODAL -->
+  <div class="modal-overlay" id="editTxModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 style="font-size: 1.05rem;">✏️ تعديل المصروف</h3>
+        <button class="btn-close-modal" onclick="closeEditModal()">✕</button>
+      </div>
+
+      <input type="hidden" id="editTxId" />
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>المبلغ الجديد (ج.م)</label>
+          <input type="number" id="editTxAmount" inputmode="decimal" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="editTxDate" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>القسم الرئيسي</label>
+        <select id="editTxCategory"></select>
+      </div>
+
+      <div class="form-group">
+        <label>البند</label>
+        <select id="editTxSubItem"></select>
+      </div>
+
+      <div class="form-group">
+        <label>طريقة الدفع</label>
+        <select id="editTxPayment">
+          <option value="كاش 💵">كاش 💵</option>
+          <option value="إنستاباي 📱">إنستاباي 📱</option>
+          <option value="فيزا / بنكي 💳">فيزا / بنكي 💳</option>
+          <option value="محفظة إلكترونية 📲">محفظة إلكترونية 📲</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>ملاحظات</label>
+        <input type="text" id="editTxNotes" placeholder="تفاصيل إضافية..." />
+      </div>
+
+      <div class="grid-2">
+        <button class="btn btn-primary" id="updateTxBtn">حفظ التعديلات</button>
+        <button class="btn btn-danger" id="deleteFromModalBtn">حذف المصروف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="tab-dashboard">
+      <span class="nav-icon">📊</span>
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-item" data-tab="tab-add">
+      <span class="nav-icon">➕</span>
+      <span>إضافة مصروف</span>
+    </button>
+    <button class="nav-item" data-tab="tab-reports">
+      <span class="nav-icon">📅</span>
+      <span>التقارير</span>
+    </button>
+    <button class="nav-item" data-tab="tab-settings">
+      <span class="nav-icon">⚙️</span>
+      <span>الأقسام والميزانية</span>
+    </button>
+  </nav>
+
+  <script>
+    // --- REGISTER SERVICE WORKER FOR OFFLINE PWA ---
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // --- DEFAULT DATA ---
+    const DEFAULT_CATEGORIES = [
+      {
+        id: "cat_1",
+        name: "فواتير وخدمات الاتصالات",
+        icon: "⚡",
+        budget: null,
+        subItems: ["الكهرباء", "الغاز", "المياه", "الإنترنت", "التليفون الأرضي", "اشتراك باقة المحمول"]
+      },
+      {
+        id: "cat_2",
+        name: "الأدوية والعناية الشخصية",
+        icon: "💊",
+        budget: null,
+        subItems: ["الأدوية والعلاجات", "الكشوفات والتحاليل", "المكملات الغذائية", "مستحضرات التجميل والعناية الشخصية"]
+      },
+      {
+        id: "cat_3",
+        name: "الأغذية والمشتريات المنزلية",
+        icon: "🛒",
+        budget: null,
+        subItems: ["الأغذية والمواد الغذائية", "اللحوم والدواجن والأسماك", "الخضار والفاكهة", "مستلزمات المنزل والمنظفات", "المشتريات والاحتياجات اليومية"]
+      },
+      {
+        id: "cat_4",
+        name: "التعليم ومصاريف الأولاد",
+        icon: "🎓",
+        budget: null,
+        subItems: ["الدروس الخصوصية", "المصروفات المدرسية", "الكتب والأدوات المدرسية", "الأنشطة والاشتراكات التعليمية", "مصروف الأولاد"]
+      },
+      {
+        id: "cat_5",
+        name: "الأقساط والالتزامات المالية",
+        icon: "💳",
+        budget: null,
+        subItems: ["قسط الشقة", "أقساط الأجهزة والمشتريات", "التزامات أو أقساط أخرى"]
+      },
+      {
+        id: "cat_6",
+        name: "مصاريف السيارة",
+        icon: "🚗",
+        budget: null,
+        subItems: ["الوقود", "ساحة انتظار السيارات (الجراج)", "الغسيل", "الصيانة والإصلاحات", "التراخيص والتأمين"]
+      },
+      {
+        id: "cat_7",
+        name: "خدمات ومصاريف العمارة",
+        icon: "🏢",
+        budget: null,
+        subItems: ["اتحاد الشاغلين", "النظافة", "صيانة المصعد", "صيانة المرافق والخدمات المشتركة", "مصروفات أخرى للعمارة"]
+      },
+      {
+        id: "cat_8",
+        name: "مصروفات متنوعة",
+        icon: "🛍️",
+        budget: null,
+        subItems: ["الملابس والأحذية", "الترفيه والخروجات", "الهدايا والمناسبات", "الصدقات والزكاة", "صيانة منزلية طارئة", "المصروفات الطارئة"]
+      }
+    ];
+
+    // --- STORAGE KEYS ---
+    const STORAGE_KEYS = {
+      CATEGORIES: "home_exp_categories_v1",
+      TRANSACTIONS: "home_exp_transactions_v1",
+      GLOBAL_BUDGET: "home_exp_global_budget_v1"
+    };
+
+    // --- STATE ---
+    let categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES)) || DEFAULT_CATEGORIES;
+    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) || [];
+    let globalBudget = JSON.parse(localStorage.getItem(STORAGE_KEYS.GLOBAL_BUDGET)) || null;
+    let selectedPaymentMethod = "كاش 💵";
+    let openCategoriesSet = new Set();
+
+    // --- INIT ---
+    const monthFilter = document.getElementById("monthFilter");
+    const txDate = document.getElementById("txDate");
+    const today = new Date();
+    const currentMonthStr = today.toISOString().slice(0, 7);
+    const currentDateStr = today.toISOString().slice(0, 10);
+
+    monthFilter.value = currentMonthStr;
+    txDate.value = currentDateStr;
+    if (globalBudget) document.getElementById("globalBudgetInput").value = globalBudget;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
+      localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
+      localStorage.setItem(STORAGE_KEYS.GLOBAL_BUDGET, JSON.stringify(globalBudget));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    // --- NAVIGATION ---
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        const targetTab = btn.dataset.tab;
+        document.getElementById(targetTab).classList.add("active");
+
+        if (targetTab === "tab-dashboard") renderDashboard();
+        if (targetTab === "tab-add") populateAddForm();
+        if (targetTab === "tab-reports") renderReports();
+        if (targetTab === "tab-settings") renderSettings();
+      });
+    });
+
+    monthFilter.addEventListener("change", renderDashboard);
+
+    // --- TAB 1: DASHBOARD RENDER ---
+    function renderDashboard() {
+      const selectedMonth = monthFilter.value;
+      const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
+      const totalSpent = monthTxs.reduce((sum, t) => sum + Number(t.amount), 0);
+
+      document.getElementById("monthTotalDisplay").textContent = formatMoney(totalSpent);
+      document.getElementById("monthCountDisplay").textContent = monthTxs.length;
+
+      // Global Budget Bar
+      const globalBox = document.getElementById("globalBudgetBox");
+      if (globalBudget && globalBudget > 0) {
+        globalBox.style.display = "block";
+        const pct = (totalSpent / globalBudget) * 100;
+        const bar = document.getElementById("globalBudgetBar");
+        const statusText = document.getElementById("globalBudgetStatusText");
+        const pctText = document.getElementById("globalBudgetPercentText");
+        const dailyText = document.getElementById("dailyAllowanceText");
+
+        bar.style.width = Math.min(pct, 100) + "%";
+        pctText.textContent = pct.toFixed(1) + "% من " + formatMoney(globalBudget);
+
+        bar.className = "progress-fill " + (pct >= 100 ? "bg-danger" : pct >= 75 ? "bg-warn" : "bg-safe");
+        statusText.className = pct >= 100 ? "text-danger" : pct >= 75 ? "text-warn" : "text-safe";
+
+        const diff = globalBudget - totalSpent;
+        if (diff >= 0) {
+          statusText.textContent = `المتبقي: ${formatMoney(diff)} ج.م`;
+          if (selectedMonth === currentMonthStr) {
+            const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+            const remainingDays = Math.max(1, daysInMonth - today.getDate() + 1);
+            dailyText.textContent = `المتاح يومياً لباقي الشهر (${remainingDays} يوم): ${formatMoney(diff / remainingDays)} ج.م`;
+          } else {
+            dailyText.textContent = "";
+          }
+        } else {
+          statusText.textContent = `تجاوز الميزانية بـ: ${formatMoney(Math.abs(diff))} ج.م`;
+          dailyText.textContent = "تم تخطي الحد الشهري المحدد.";
+        }
+      } else {
+        globalBox.style.display = "none";
+      }
+
+      // Categories Breakdown
+      const listContainer = document.getElementById("categoriesDashboardList");
+      listContainer.innerHTML = "";
+
+      categories.forEach(cat => {
+        const catTxs = monthTxs.filter(t => t.categoryId === cat.id).sort((a, b) => b.date.localeCompare(a.date));
+        const catTotal = catTxs.reduce((sum, t) => sum + Number(t.amount), 0);
+        const sharePct = totalSpent > 0 ? ((catTotal / totalSpent) * 100).toFixed(0) : 0;
+
+        let budgetHtml = "";
+        if (cat.budget && cat.budget > 0) {
+          const bPct = (catTotal / cat.budget) * 100;
+          const bClass = bPct >= 100 ? "bg-danger" : bPct >= 75 ? "bg-warn" : "bg-safe";
+          const bTextClass = bPct >= 100 ? "text-danger" : bPct >= 75 ? "text-warn" : "text-safe";
+          const rem = cat.budget - catTotal;
+          budgetHtml = `
+            <div class="cat-mini-progress">
+              <div style="display:flex; justify-content:space-between; font-size:0.74rem; margin-bottom:4px; font-weight:600;">
+                <span class="${bTextClass}">${rem >= 0 ? 'متبقي: ' + formatMoney(rem) : 'تجاوز بـ: ' + formatMoney(Math.abs(rem))} ج.م</span>
+                <span style="color:var(--text-muted)">الحد: ${formatMoney(cat.budget)}</span>
+              </div>
+              <div class="progress-track" style="height:6px;">
+                <div class="progress-fill ${bClass}" style="width:${Math.min(bPct, 100)}%"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        const txsHtml = catTxs.length === 0
+          ? `<div style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:8px 0;">لا توجد مصروفات مسجلة في هذا القسم خلال الشهر</div>`
+          : catTxs.map(tx => `
+              <div class="tx-item">
+                <div>
+                  <div class="tx-sub">${tx.subItem} ${tx.notes ? `<span style="font-weight:normal; color:var(--text-muted)">(${tx.notes})</span>` : ""}</div>
+                  <div class="tx-info">${tx.date} • ${tx.paymentMethod}</div>
+                </div>
+                <div class="tx-actions">
+                  <strong style="color:var(--primary-dark); margin-left:4px;">${formatMoney(tx.amount)}</strong>
+                  <button class="btn-icon-tx btn-edit-tx" onclick="openEditModal(${tx.id})" title="تعديل المبلغ أو البيانات">✏️</button>
+                  <button class="btn-icon-tx btn-del-tx" onclick="deleteTransaction(${tx.id})" title="حذف">✕</button>
+                </div>
+              </div>
+            `).join("");
+
+        const isOpen = openCategoriesSet.has(cat.id) ? "open" : "";
+        const card = document.createElement("div");
+        card.className = "cat-card";
+        card.innerHTML = `
+          <div class="cat-header" onclick="toggleCatDetails('${cat.id}')">
+            <div class="cat-title-group">
+              <div class="cat-icon">${cat.icon || "📁"}</div>
+              <div>
+                <div class="cat-name">${cat.name}</div>
+                <div class="cat-meta">${catTxs.length} عملية</div>
+              </div>
+            </div>
+            <div class="cat-amount-box">
+              <div class="cat-total">${formatMoney(catTotal)} <span style="font-size:0.75rem; font-weight:normal;">ج.م</span></div>
+              <div class="cat-percent">${sharePct}% من الشهر</div>
+            </div>
+          </div>
+          ${budgetHtml}
+          <div class="cat-details ${isOpen}" id="details-${cat.id}">
+            ${txsHtml}
+          </div>
+        `;
+        listContainer.appendChild(card);
+      });
+    }
+
+    window.toggleCatDetails = function(catId) {
+      const el = document.getElementById("details-" + catId);
+      if (!el) return;
+      el.classList.toggle("open");
+      if (el.classList.contains("open")) {
+        openCategoriesSet.add(catId);
+      } else {
+        openCategoriesSet.delete(catId);
+      }
+    };
+
+    window.deleteTransaction = function(txId) {
+      if (!confirm("هل تريد حذف هذا المصروف؟")) return;
+      transactions = transactions.filter(t => t.id !== txId);
+      saveData();
+      renderDashboard();
+      showToast("تم حذف المصروف");
+    };
+
+    // --- EDIT TRANSACTION MODAL ---
+    const editModal = document.getElementById("editTxModal");
+    const editTxCategory = document.getElementById("editTxCategory");
+    const editTxSubItem = document.getElementById("editTxSubItem");
+
+    window.openEditModal = function(txId) {
+      const tx = transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      document.getElementById("editTxId").value = tx.id;
+      document.getElementById("editTxAmount").value = tx.amount;
+      document.getElementById("editTxDate").value = tx.date;
+      document.getElementById("editTxPayment").value = tx.paymentMethod;
+      document.getElementById("editTxNotes").value = tx.notes || "";
+
+      editTxCategory.innerHTML = categories.map(c => `<option value="${c.id}" ${c.id === tx.categoryId ? "selected" : ""}>${c.icon || ""} ${c.name}</option>`).join("");
+      populateEditSubItems(tx.categoryId, tx.subItem);
+
+      editModal.classList.add("open");
+      setTimeout(() => {
+        const amtInput = document.getElementById("editTxAmount");
+        amtInput.focus();
+        amtInput.select();
+      }, 100);
+    };
+
+    function populateEditSubItems(catId, selectedSub = null) {
+      const cat = categories.find(c => c.id === catId);
+      if (!cat) return;
+      let options = cat.subItems.map(sub => `<option value="${sub}" ${sub === selectedSub ? "selected" : ""}>${sub}</option>`).join("");
+      if (selectedSub && !cat.subItems.includes(selectedSub)) {
+        options += `<option value="${selectedSub}" selected>${selectedSub}</option>`;
+      }
+      editTxSubItem.innerHTML = options;
+    }
+
+    editTxCategory.addEventListener("change", () => {
+      populateEditSubItems(editTxCategory.value);
+    });
+
+    window.closeEditModal = function() {
+      editModal.classList.remove("open");
+    };
+
+    editModal.addEventListener("click", (e) => {
+      if (e.target === editModal) closeEditModal();
+    });
+
+    document.getElementById("updateTxBtn").addEventListener("click", () => {
+      const id = Number(document.getElementById("editTxId").value);
+      const newAmount = parseFloat(document.getElementById("editTxAmount").value);
+      const newDate = document.getElementById("editTxDate").value;
+      const newCategoryId = editTxCategory.value;
+      const newSubItem = editTxSubItem.value;
+      const newPayment = document.getElementById("editTxPayment").value;
+      const newNotes = document.getElementById("editTxNotes").value.trim();
+
+      if (!newAmount || newAmount <= 0) {
+        alert("من فضلك أدخل مبلغاً صحيحاً");
+        return;
+      }
+      if (!newDate) {
+        alert("من فضلك اختر التاريخ");
+        return;
+      }
+
+      const idx = transactions.findIndex(t => t.id === id);
+      if (idx !== -1) {
+        transactions[idx] = {
+          ...transactions[idx],
+          amount: newAmount,
+          date: newDate,
+          categoryId: newCategoryId,
+          subItem: newSubItem,
+          paymentMethod: newPayment,
+          notes: newNotes
+        };
+        openCategoriesSet.add(newCategoryId);
+        saveData();
+        closeEditModal();
+        renderDashboard();
+        showToast("✅ تم تعديل المصروف بنجاح");
+      }
+    });
+
+    document.getElementById("deleteFromModalBtn").addEventListener("click", () => {
+      const id = Number(document.getElementById("editTxId").value);
+      if (!confirm("هل أنت متأكد من حذف هذا المصروف نهائياً؟")) return;
+      transactions = transactions.filter(t => t.id !== id);
+      saveData();
+      closeEditModal();
+      renderDashboard();
+      showToast("تم حذف المصروف");
+    });
+
+    // --- TAB 2: ADD TRANSACTION ---
+    const txCategorySelect = document.getElementById("txCategory");
+    const txSubItemSelect = document.getElementById("txSubItem");
+
+    function populateAddForm() {
+      txCategorySelect.innerHTML = categories.map(c => `<option value="${c.id}">${c.icon || ""} ${c.name}</option>`).join("");
+      updateSubItemsDropdown();
+    }
+
+    function updateSubItemsDropdown() {
+      const cat = categories.find(c => c.id === txCategorySelect.value);
+      if (!cat) return;
+      txSubItemSelect.innerHTML = cat.subItems.map(sub => `<option value="${sub}">${sub}</option>`).join("");
+    }
+
+    txCategorySelect.addEventListener("change", updateSubItemsDropdown);
+
+    document.querySelectorAll("#paymentMethodGroup .pill-option").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll("#paymentMethodGroup .pill-option").forEach(p => p.classList.remove("selected"));
+        pill.classList.add("selected");
+        selectedPaymentMethod = pill.dataset.val;
+      });
+    });
+
+    document.getElementById("saveTxBtn").addEventListener("click", () => {
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      const date = txDate.value;
+      const categoryId = txCategorySelect.value;
+      const subItem = txSubItemSelect.value;
+      const notes = document.getElementById("txNotes").value.trim();
+
+      if (!amount || amount <= 0) {
+        alert("من فضلك أدخل مبلغاً صحيحاً");
+        return;
+      }
+      if (!date) {
+        alert("من فضلك اختر التاريخ");
+        return;
+      }
+
+      transactions.push({
+        id: Date.now(),
+        date,
+        categoryId,
+        subItem: subItem || "عام",
+        amount,
+        paymentMethod: selectedPaymentMethod,
+        notes
+      });
+
+      openCategoriesSet.add(categoryId);
+      saveData();
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txNotes").value = "";
+      monthFilter.value = date.slice(0, 7);
+      showToast("✅ تم تسجيل المصروف بنجاح");
+
+      document.querySelector('.nav-item[data-tab="tab-dashboard"]').click();
+    });
+
+    // --- TAB 3: REPORTS & BACKUP ---
+    function renderReports() {
+      const yearFilter = document.getElementById("yearFilter");
+      const years = new Set([today.getFullYear().toString()]);
+      transactions.forEach(t => years.add(t.date.slice(0, 4)));
+
+      const currentSelectedYear = yearFilter.value || today.getFullYear().toString();
+      yearFilter.innerHTML = Array.from(years).sort().reverse().map(y => `<option value="${y}" ${y === currentSelectedYear ? "selected" : ""}>${y}</option>`).join("");
+
+      const selectedYear = yearFilter.value;
+      const yearTxs = transactions.filter(t => t.date.startsWith(selectedYear));
+      const yearTotal = yearTxs.reduce((sum, t) => sum + Number(t.amount), 0);
+
+      document.getElementById("yearTotalDisplay").textContent = formatMoney(yearTotal);
+
+      const breakdownList = document.getElementById("yearlyBreakdownList");
+      breakdownList.innerHTML = categories.map(cat => {
+        const sum = yearTxs.filter(t => t.categoryId === cat.id).reduce((s, t) => s + Number(t.amount), 0);
+        const pct = yearTotal > 0 ? ((sum / yearTotal) * 100).toFixed(1) : 0;
+        return `
+          <div style="padding: 10px 0; border-bottom: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span style="font-weight:700; font-size:0.9rem;">${cat.icon} ${cat.name}</span>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${pct}% من مصروفات السنة</div>
+            </div>
+            <strong style="color:var(--primary-dark)">${formatMoney(sum)} ج.م</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("yearFilter").addEventListener("change", renderReports);
+
+    // Export CSV
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (transactions.length === 0) return alert("لا توجد بيانات لتصديرها");
+      let csv = "\uFEFFالتاريخ,القسم,البند,المبلغ,طريقة الدفع,ملاحظات\n";
+      transactions.forEach(t => {
+        const cat = categories.find(c => c.id === t.categoryId);
+        const catName = cat ? cat.name : "غير مصنف";
+        csv += `"${t.date}","${catName}","${t.subItem}",${t.amount},"${t.paymentMethod}","${(t.notes || "").replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `مصاريف_البيت_${currentDateStr}.csv`;
+      a.click();
+    });
+
+    // Export JSON Backup
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const backup = { categories, transactions, globalBudget, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup_home_expenses_${currentDateStr}.json`;
+      a.click();
+    });
+
+    // Import JSON Backup
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (data.categories && data.transactions) {
+            categories = data.categories;
+            transactions = data.transactions;
+            globalBudget = data.globalBudget || null;
+            saveData();
+            if (globalBudget) document.getElementById("globalBudgetInput").value = globalBudget;
+            showToast("✅ تم استعادة النسخة الاحتياطية بنجاح");
+            renderSettings();
+          } else {
+            alert("ملف النسخة الاحتياطية غير صالح");
+          }
+        } catch {
+          alert("خطأ في قراءة الملف");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // --- TAB 4: SETTINGS & CATEGORY MANAGEMENT ---
+    document.getElementById("saveGlobalBudgetBtn").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("globalBudgetInput").value);
+      globalBudget = (!isNaN(val) && val > 0) ? val : null;
+      saveData();
+      showToast(globalBudget ? "تم حفظ الميزانية الشهرية العامة" : "تم إلغاء الميزانية العامة");
+    });
+
+    document.getElementById("addCategoryBtn").addEventListener("click", () => {
+      const name = document.getElementById("newCatName").value.trim();
+      const icon = document.getElementById("newCatIcon").value.trim() || "📁";
+      if (!name) return alert("أدخل اسم القسم");
+
+      categories.push({
+        id: "cat_" + Date.now(),
+        name,
+        icon,
+        budget: null,
+        subItems: ["عام"]
+      });
+      saveData();
+      document.getElementById("newCatName").value = "";
+      document.getElementById("newCatIcon").value = "";
+      renderSettings();
+      showToast("تم إضافة القسم الجديد");
+    });
+
+    function renderSettings() {
+      const container = document.getElementById("manageCategoriesList");
+      container.innerHTML = "";
+
+      categories.forEach(cat => {
+        const div = document.createElement("div");
+        div.className = "manage-cat-card";
+        div.innerHTML = `
+          <div class="manage-cat-top">
+            <strong style="font-size:0.95rem;">${cat.icon} ${cat.name}</strong>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="renameCategory('${cat.id}')">تعديل</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCategory('${cat.id}')">حذف</button>
+            </div>
+          </div>
+
+          <div style="margin: 8px 0;">
+            <label style="font-size:0.76rem; color:var(--text-muted);">ميزانية شهرية لهذا القسم (اختياري):</label>
+            <div class="inline-add" style="margin-top:4px;">
+              <input type="number" id="budget-input-${cat.id}" value="${cat.budget || ""}" placeholder="بدون حد أقصى" />
+              <button class="btn btn-primary btn-sm" onclick="saveCategoryBudget('${cat.id}')">حفظ</button>
+            </div>
+          </div>
+
+          <div style="font-size:0.78rem; font-weight:700; margin-top:10px;">البنود الفرعية:</div>
+          <div class="sub-tags">
+            ${cat.subItems.map((sub, idx) => `
+              <span class="sub-tag">
+                ${sub}
+                <span class="remove-sub" onclick="removeSubItem('${cat.id}', ${idx})">×</span>
+              </span>
+            `).join("")}
+          </div>
+
+          <div class="inline-add">
+            <input type="text" id="new-sub-${cat.id}" placeholder="إضافة بند جديد..." />
+            <button class="btn btn-outline btn-sm" onclick="addSubItem('${cat.id}')">+ بند</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.saveCategoryBudget = function(catId) {
+      const cat = categories.find(c => c.id === catId);
+      const val = parseFloat(document.getElementById("budget-input-" + catId).value);
+      cat.budget = (!isNaN(val) && val > 0) ? val : null;
+      saveData();
+      showToast("تم تحديث ميزانية القسم");
+    };
+
+    window.addSubItem = function(catId) {
+      const input = document.getElementById("new-sub-" + catId);
+      const val = input.value.trim();
+      if (!val) return;
+      const cat = categories.find(c => c.id === catId);
+      if (!cat.subItems.includes(val)) {
+        cat.subItems.push(val);
+        saveData();
+        renderSettings();
+        showToast("تم إضافة البند");
+      }
+    };
+
+    window.removeSubItem = function(catId, idx) {
+      const cat = categories.find(c => c.id === catId);
+      if (cat.subItems.length <= 1) return alert("يجب أن يحتوي القسم على بند واحد على الأقل");
+      cat.subItems.splice(idx, 1);
+      saveData();
+      renderSettings();
+    };
+
+    window.renameCategory = function(catId) {
+      const cat = categories.find(c => c.id === catId);
+      const newName = prompt("أدخل الاسم الجديد للقسم:", cat.name);
+      if (newName && newName.trim()) {
+        cat.name = newName.trim();
+        saveData();
+        renderSettings();
+        showToast("تم تعديل اسم القسم");
+      }
+    };
+
+    window.deleteCategory = function(catId) {
+      if (categories.length <= 1) return alert("لا يمكن حذف جميع الأقسام");
+      if (!confirm("هل أنت متأكد من حذف هذا القسم؟")) return;
+      categories = categories.filter(c => c.id !== catId);
+      saveData();
+      renderSettings();
+      showToast("تم حذف القسم");
+    };
+
+    // Initial Render
+    renderDashboard();
+  </script>
+</body>
+</html>
